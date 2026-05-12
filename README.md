@@ -213,7 +213,7 @@ flake8 -v
 
 ### Mot de passe Vault
 
-Le mot de passe du vault est stocké dans `.vault_pass.txt` (⚠️ **JAMAIS commiter ce fichier**).
+Le mot de passe du vault est stocké dans `.vault_pass.txt`
 
 Pour ce TP : mot de passe = `password`
 

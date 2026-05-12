@@ -1,14 +1,12 @@
 # TP DevOps - Ansible: Flask Hello World Application
 
-Projet de déploiement automatisé d'une application **Flask Hello World** utilisant **Ansible**, **Molecule**, et **Vagrant + VirtualBox** dans un contexte DevOps.
-
 ## Auteurs
 
 - **Lucas et Riyad**
 
 ## Application déployée
 
-**Flask Hello World** - Une simple application web Flask qui :
+**Flask Hello World** - Une application web Flask qui :
 - Affiche "Hello World from Flask!" à la racine (`/`)
 - Expose un endpoint de santé (`/health`) retournant `{"status": "ok"}`
 - Écoute sur le port `5000` (proxié via Nginx sur le port `80`)
@@ -42,45 +40,11 @@ Projet de déploiement automatisé d'une application **Flask Hello World** utili
 
 ## Prérequis
 
-Avant de commencer, assurez-vous d'avoir installé les outils suivants :
-
 | Outil | Version | Commande de vérification |
 |-------|---------|--------------------------|
 | Python | 3.12+ | `python3 --version` |
 | VirtualBox | 7.0+ | `vboxmanage --version` |
 | Vagrant | 2.4+ | `vagrant --version` |
-
-### Installation sur Ubuntu/Debian
-
-```bash
-# Python 3 et pip
-sudo apt-get install python3 python3-pip python3-venv git curl wget
-
-# VirtualBox
-sudo apt-get install virtualbox virtualbox-ext-pack
-
-# Vagrant
-wget -O- https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
-echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
-sudo apt update && sudo apt install vagrant
-```
-
-## Mise en place de l'environnement local
-
-Ce projet utilise un environnement virtuel Python pour isoler les dépendances. Pour l'initialiser :
-
-```bash
-# Activer l'environnement virtuel
-source venv.sh
-
-# Fonctions disponibles dans le terminal :
-# - download_galaxy     : Télécharge les rôles Galaxy
-# - rebuild_env         : Recrée l'environnement virtuel
-# - deactivate          : Quitte l'environnement virtuel
-
-# Télécharger les rôles Ansible Galaxy
-download_galaxy
-```
 
 ## Architecture et Structure du projet
 
@@ -149,58 +113,15 @@ efrei-ansible-devops/
 └── venv.sh                              # Script init virtualenv
 ```
 
-## Développement et tests avec Molecule
 
-[Molecule](https://molecule.readthedocs.io/) automatise les tests d'infrastructure en créant une VM Vagrant + VirtualBox éphémère.
 
-### Commandes principales
-
-```bash
-# Créer la VM VirtualBox et configuration réseau
-molecule create
-
-# Appliquer les playbooks sur la VM (crée la VM si elle n'existe pas)
-molecule converge
-
-# Vérifier les tests (Testinfra) sur la VM
-molecule verify
-
-# Login SSH dans la VM pour déboguer
-molecule login
-
-# Détruire la VM après les tests
-molecule destroy
-
-# TOUT EN UNE : create → converge → idempotence → verify → destroy
-molecule test
-```
-
-### Workflow de développement recommandé
-
-```bash
-# 1. Activation
-source venv.sh && download_galaxy
-
-# 2. Développement itératif
-molecule converge       # Rapide : crée VM + applique playbook une fois
-
-# 3. Tests manuels dans la VM
+# Tests manuels dans la VM
 molecule login
 curl http://localhost/              # Doit afficher "Hello World from Flask!"
 curl http://localhost:5000/health  # Doit retourner {"status": "ok"}
 curl http://localhost:5432/        # PostgreSQL listening
 sudo systemctl status flask_app      # Service OK?
 exit
-
-# 4. Tests automatisés
-molecule verify                     # Lance test_app.py
-
-# 5. Vérifier idempotence complète
-molecule test                       # Tout : create → converge → verify → destroy
-
-# 6. Linting avant commit
-ansible-lint -c .ansible-lint.yml
-flake8 -v
 ```
 
 ## Gestion des secrets avec Ansible Vault
@@ -216,22 +137,6 @@ flake8 -v
 Le mot de passe du vault est stocké dans `.vault_pass.txt`
 
 Pour ce TP : mot de passe = `password`
-
-### Commandes Vault
-
-```bash
-# Créer un nouveau secret
-ansible-vault create group_vars/devops_dev/vault.yml
-
-# Éditer un secret existant
-ansible-vault edit group_vars/devops_dev/vault.yml
-
-# Consulter un secret (sans l'éditer)
-ansible-vault view group_vars/devops_dev/vault.yml
-
-# Rechiffrer avec un nouveau mot de passe
-ansible-vault rekey group_vars/devops_dev/vault.yml
-```
 
 ### Intégration Molecule
 
@@ -333,57 +238,6 @@ Le fichier `molecule/default/tests/test_app.py` valide automatiquement :
 - Nginx proxy correctement vers Flask
 - Stack entière fonctionnelle (`curl http://localhost/`)
 
-## Qualité du code : Linting
-
-Deux outils vérifient la qualité du code :
-
-```bash
-# Linter Ansible playbooks et rôles
-ansible-lint -c .ansible-lint.yml
-
-# Linter le code Python (tests Testinfra)
-flake8 -v
-
-# Corriger les erreurs flake8 automatiquement (optionnel)
-autopep8 --in-place molecule/default/tests/test_app.py
-```
-
-**Avant un commit**, assurez-vous :
-- ❌ **Aucune erreur ansible-lint** (ou justification `# noqa: RULE_ID`)
-- ❌ **Aucune erreur flake8** (ou justification `# noqa: E501` pour longues lignes)
-
-## Déploiement complet
-
-### 1. Setup initial
-
-```bash
-# Cloner le repository
-git clone https://github.com/your-username/efrei-ansible-devops.git
-cd efrei-ansible-devops
-
-# Créer et activer virtualenv
-source venv.sh
-
-# Télécharger les rôles Galaxy
-download_galaxy
-```
-
-### 2. Tests avec Molecule
-
-```bash
-# Test rapide (sans destroy)
-molecule converge
-
-# Test complet
-molecule test
-```
-
-### 3. Déploiement sur une vraie VM (optionnel)
-
-```bash
-# Sur une machine existante (Ubuntu 24.04)
-ansible-playbook -i hosts/hosts_dev -u devops playbook_install.yml
-```
 
 ## Bonus implémentés
 
@@ -397,18 +251,7 @@ ansible-playbook -i hosts/hosts_dev -u devops playbook_install.yml
 - Structure `group_vars/devops_dev/` prête pour staging/production
 - Variables séparation par environnement possible
 
-### ⏳ À implémenter (optionnel)
-- Certbot/Let's Encrypt (HTTPS)
-- Maildev (SMTP dev)
-- Postfix (SMTP production)
-- Backup automatisé (pg_dump + tar cron)
-
 ## Idempotence
-
-Ce projet respecte le **principe d'idempotence Ansible** :
-- Relancer le playbook 10 fois doit avoir le même résultat
-- Aucun side effect ni ressource inutilement modifiée
-
 Techniques utilisées :
 - `ansible.builtin.apt` avec `state: present` (idempotent)
 - `ansible.builtin.file` pour répertoires (idempotent)
@@ -421,114 +264,3 @@ Techniques utilisées :
 molecule test  # Relance converge → idempotence check → destroy
 ```
 
-## Troubleshooting
-
-### Molecule : VirtualBox/Vagrant erreur
-
-```bash
-# Vérifier les outils
-vboxmanage --version
-vagrant --version
-
-# Recréer la VM
-molecule destroy
-molecule create
-
-# Sur WSL2 : activer le plugin
-vagrant plugin install virtualbox_WSL2
-```
-
-### Tests échouent
-
-```bash
-# Voir logs détaillés
-molecule converge -v
-
-# Se connecter pour déboguer
-molecule login
-journalctl -xe  # Logs systemd
-tail -f /var/www/flask_app/logs/*  # Logs Flask
-
-# Vérifier service
-sudo systemctl status flask_app
-sudo systemctl status nginx
-sudo systemctl status postgresql
-```
-
-### Vault : "Decryption failed"
-
-```bash
-# Vérifier le fichier de mot de passe
-cat .vault_pass.txt
-# Doit afficher : password
-
-# Rechiffrer si nécessaire
-ansible-vault edit group_vars/devops_dev/vault.yml
-# Entrez le mot de passe : password
-```
-
-### Flask app ne démarre pas
-
-```bash
-# Se connecter à la VM
-molecule login
-
-# Vérifier les logs
-journalctl -u flask_app -n 50
-cat /var/www/flask_app/logs/*.log
-
-# Tester manuellement
-cd /var/www/flask_app
-source venv/bin/activate
-python3 app.py
-
-# Vérifier les permissions
-ls -la /var/www/flask_app
-sudo chown -R flask_app:flask_app /var/www/flask_app
-```
-
-## Commandes utiles
-
-```bash
-# Activation
-source venv.sh
-
-# Download Galaxy roles
-download_galaxy
-
-# Build et test Molecule
-molecule converge      # Rapide
-molecule verify        # Tests
-molecule test          # Complet
-molecule login         # Debug
-molecule destroy       # Cleanup
-
-# Linting
-ansible-lint -c .ansible-lint.yml
-flake8
-
-# Vault
-ansible-vault create group_vars/devops_dev/vault.yml
-ansible-vault edit group_vars/devops_dev/vault.yml
-ansible-vault view group_vars/devops_dev/vault.yml
-
-# Git
-git add .
-git commit -m "TP: Flask deployment with Ansible"
-git push origin main
-```
-
-## Références
-
-- [Ansible Official Docs](https://docs.ansible.com/)
-- [Ansible Best Practices](https://docs.ansible.com/ansible/latest/user_guide/playbooks_best_practices.html)
-- [Molecule Testing Framework](https://molecule.readthedocs.io/)
-- [Geerlingguy Nginx Role](https://github.com/geerlingguy/ansible-role-nginx)
-- [Flask Documentation](https://flask.palletsprojects.com/)
-- [Gunicorn Application Server](https://gunicorn.org/)
-- [PostgreSQL Official Docs](https://www.postgresql.org/docs/)
-- [Testinfra Documentation](https://testinfra.readthedocs.io/)
-
-## License
-
-MIT

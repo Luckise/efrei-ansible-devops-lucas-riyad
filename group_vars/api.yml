@@ -1,0 +1,9 @@
+---
+app_name: flask_hello_world
+app_user: flask_app
+app_group: flask_app
+app_home: /var/www/flask_app
+app_port: 5000
+app_workers: 4
+flask_env: production
+flask_debug: false

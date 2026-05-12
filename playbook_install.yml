@@ -1,0 +1,44 @@
+---
+
+- name: Installation du runtime Python
+  hosts: all
+  become: true
+  roles:
+    - { role: runtime, tags: [ "runtime" ] }
+
+- name: Installation de la base de données PostgreSQL
+  hosts: database
+  become: true
+  roles:
+    - { role: database, tags: [ "database" ] }
+
+- name: Installation et déploiement de l'application Flask
+  hosts: api
+  become: true
+  roles:
+    - { role: app, tags: [ "app" ] }
+
+- name: Installation et configuration de nginx
+  hosts: nginx
+  become: true
+  pre_tasks:
+    - name: Wait for dpkg lock to be released
+      ansible.builtin.shell: |
+        while fuser /var/lib/dpkg/lock-frontend >/dev/null 2>&1 || fuser /var/lib/dpkg/lock >/dev/null 2>&1; do
+          sleep 5
+        done
+      changed_when: false
+      tags:
+        - nginx
+
+  roles:
+    - { role: geerlingguy.nginx, tags: [ "nginx" ] }
+
+  tasks:
+    - name: Verify nginx is running
+      ansible.builtin.systemd_service:
+        name: nginx
+        state: started
+        enabled: true
+      tags:
+        - nginx

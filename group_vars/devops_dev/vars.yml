@@ -1,0 +1,7 @@
+---
+app_environment: development
+flask_env: development
+flask_debug: false
+app_workers: 2
+db_name: flask_db
+db_user: flask_user

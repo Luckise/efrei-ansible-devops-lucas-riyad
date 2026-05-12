@@ -1,0 +1,7 @@
+---
+postgres_version: "15"
+postgres_port: 5432
+postgres_user: postgres
+db_name: flask_db
+db_user: flask_user
+db_password: "{{ vault_db_password | default('password123') }}"

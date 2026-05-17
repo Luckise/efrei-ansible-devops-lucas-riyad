@@ -1,0 +1,15 @@
+---
+galaxy_info:
+  author: DevOps Team
+  description: Flask application deployment with Gunicorn
+  company: EFREI
+  license: MIT
+  min_ansible_version: 2.9
+  platforms:
+    - name: Ubuntu
+      versions:
+        - 24.04
+        - 22.04
+
+dependencies:
+  - runtime

@@ -1,0 +1,20 @@
+---
+- name: Update apt cache
+  ansible.builtin.apt:
+    update_cache: true
+  changed_when: false
+
+- name: Install Python and dependencies
+  ansible.builtin.apt:
+    name: "{{ python_packages }}"
+    state: present
+
+- name: Verify Python installation
+  ansible.builtin.command:
+    cmd: python3 --version
+  register: python_version_output
+  changed_when: false
+
+- name: Display Python version
+  ansible.builtin.debug:
+    msg: "Python installed: {{ python_version_output.stdout }}"

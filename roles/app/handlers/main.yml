@@ -1,0 +1,5 @@
+---
+- name: restart flask app
+  ansible.builtin.systemd_service:
+    name: flask_app
+    state: restarted

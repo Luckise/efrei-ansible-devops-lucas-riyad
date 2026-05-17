@@ -1,0 +1,55 @@
+---
+- name: Update apt cache
+  ansible.builtin.apt:
+    update_cache: true
+  changed_when: false
+
+- name: Install PostgreSQL and dependencies
+  ansible.builtin.apt:
+    name:
+      - postgresql
+      - postgresql-contrib
+      - python3-psycopg2
+    state: present
+
+- name: Start and enable PostgreSQL service
+  ansible.builtin.systemd_service:
+    name: postgresql
+    state: started
+    enabled: true
+
+- name: Wait for PostgreSQL to be ready
+  ansible.builtin.wait_for:
+    port: "{{ postgres_port }}"
+    delay: 2
+    timeout: 30
+
+- name: Create PostgreSQL database
+  community.postgresql.postgresql_db:
+    name: "{{ db_name }}"
+    state: present
+  become: true
+  become_user: "{{ postgres_user }}"
+
+- name: Create PostgreSQL user
+  community.postgresql.postgresql_user:
+    name: "{{ db_user }}"
+    password: "{{ db_password }}"
+    state: present
+  become: true
+  become_user: "{{ postgres_user }}"
+
+- name: Grant privileges on database to user
+  community.postgresql.postgresql_privs:
+    database: "{{ db_name }}"
+    privs: ALL
+    type: database
+    role: "{{ db_user }}"
+  become: true
+  become_user: "{{ postgres_user }}"
+
+- name: Verify PostgreSQL is running
+  ansible.builtin.systemd_service:
+    name: postgresql
+    state: started
+  check_mode: false

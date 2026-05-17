@@ -1,0 +1,24 @@
+[Unit]
+Description=Flask Application Service
+After=network.target
+
+[Service]
+Type=notify
+User={{ app_user }}
+Group={{ app_group }}
+WorkingDirectory={{ app_home }}
+Environment="PATH={{ app_home }}/venv/bin"
+Environment="FLASK_ENV={{ flask_env }}"
+Environment="FLASK_DEBUG={{ flask_debug }}"
+ExecStart={{ app_home }}/venv/bin/gunicorn \
+    --workers {{ app_workers }} \
+    --bind 0.0.0.0:{{ app_port }} \
+    --access-logfile {{ app_home }}/logs/access.log \
+    --error-logfile {{ app_home }}/logs/error.log \
+    app:app
+
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

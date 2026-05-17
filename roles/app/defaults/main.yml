@@ -1,0 +1,13 @@
+---
+app_name: flask_hello_world
+app_user: flask_app
+app_group: flask_app
+app_home: /var/www/flask_app
+app_port: 5000
+app_workers: 4
+flask_env: production
+flask_debug: false
+app_dependencies:
+  - flask==3.0.0
+  - gunicorn==21.2.0
+  - python-dotenv==1.0.0
